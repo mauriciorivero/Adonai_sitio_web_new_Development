@@ -1,0 +1,107 @@
+/* Hallmark · route: custom (bespoke) · structure: repeating help-first hero + photographic storytelling
+ * idea: "real documentary photography carries the feeling; impact numbers and a 5-stage process carry the trust"
+ * paper: oklch(97% 0.012 50) · accent: oklch(64% 0.255 11) (strong-fill variant: oklch(55% 0.22 9)) · display: Alegreya · body: Montserrat
+ * axes: light / roman-serif / chromatic-other (brand-fucsia) · gates: all-pass · studied: no
+ * Corporación Adonai Vida y Dignidad — design tokens. Brand-mandated palette (manual_marca) + fonts (Pagina_Web.docx).
+ */
+
+:root {
+  /* ---------- Colour — paper (warm cream, tinted toward a soft skin/cream hue) ---------- */
+  --color-paper:      oklch(97% 0.012 50);
+  --color-paper-2:    oklch(94% 0.015 50);
+  --color-paper-3:    oklch(90% 0.018 50);
+
+  /* ---------- Colour — ink ---------- */
+  --color-ink:        oklch(21% 0.020 40);
+  --color-ink-2:      oklch(42% 0.018 40);
+
+  /* ---------- Colour — supporting neutrals ---------- */
+  --color-rule:       oklch(80% 0.015 50);
+  --color-rule-2:     oklch(87% 0.013 50);
+  --color-muted:      oklch(52% 0.016 45);
+  --color-neutral:    oklch(48% 0.016 45);
+
+  /* ---------- Colour — brand accents ---------- */
+  --color-accent:        oklch(64% 0.255 11);  /* brand fucsia #FF0266 — links, icons, thin accents, text-on-paper */
+  --color-accent-strong: oklch(55% 0.220 9);   /* darkened fucsia — solid fills under white text (WCAG AA 5.5:1) */
+  --color-accent-ink:    oklch(98% 0.010 40);  /* text on accent fill */
+  --color-accent-2:      oklch(75% 0.092 216); /* brand turquoise #61BCD2, secondary/sparingly */
+  --color-accent-2-ink:  oklch(18% 0.020 215);
+  --color-focus:          oklch(58% 0.24 9);
+
+  /* ---------- Colour — semantic ---------- */
+  --color-success: oklch(58% 0.14 150);
+  --color-error:   oklch(52% 0.19 25);
+
+  /* ---------- Type ---------- */
+  --font-display: "Alegreya", ui-serif, Georgia, "Times New Roman", serif;
+  --font-body:    "Montserrat", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-md:   1.2rem;
+  --text-lg:   clamp(1.15rem, 0.9vw + 0.95rem, 1.4rem);
+  --text-xl:   clamp(1.4rem, 1.4vw + 1rem, 1.7rem);
+  --text-2xl:  clamp(1.7rem, 2vw + 1.05rem, 2.1rem);
+  --text-3xl:  clamp(1.95rem, 3vw + 1.05rem, 2.6rem);
+  --text-4xl:  clamp(2.4rem, 4vw + 1.1rem, 3.4rem);
+  /* Hero display: floor tuned so a 56-char headline stays readable at 320px */
+  --text-display:   clamp(1.95rem, 3.4vw + 1.05rem, 3.9rem);
+  --text-display-s: clamp(1.75rem, 2.4vw + 1rem, 3rem);
+
+  /* ---------- Spacing (4pt scale) ---------- */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  /* ---------- Layout ---------- */
+  --page-max:    75rem;
+  --page-gutter: clamp(1.15rem, 4vw, 3rem);
+  --measure:     65ch;
+  --nav-h:       76px;   /* overridden to 64px at ≤60rem — every hero offsets from this */
+  --tap:         44px;   /* WCAG minimum touch target */
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+
+  /* ---------- Rule weight ---------- */
+  --rule-hair: 1px;
+
+  /* ---------- Shadow ---------- */
+  --shadow-whisper: 0 1px 2px oklch(20% 0.02 40 / 0.06);
+  --shadow-hairline: 0 0 0 1px oklch(30% 0.02 40 / 0.08);
+  --shadow-lift: 0 12px 28px -16px oklch(20% 0.02 40 / 0.22);
+
+  /* ---------- Motion ---------- */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long:  420ms;
+
+  /* ---------- Z-index scale ---------- */
+  --z-base:     1;
+  --z-raised:   10;
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-modal:    400;
+  --z-toast:    500;
+  --z-tooltip:  600;
+}
+
+/* Shorter bar on phones/tablets buys back ~12px of vertical reading space. */
+@media (max-width: 60rem) {
+  :root { --nav-h: 64px; }
+}

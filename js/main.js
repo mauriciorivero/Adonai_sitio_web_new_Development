@@ -1,0 +1,346 @@
+/* Corporación Adonai Vida y Dignidad — site behaviour.
+ * Vanilla JS + GSAP/ScrollTrigger.
+ *
+ * Motion contract:
+ *   · Menu      — hamburger→X morph + panel drop + link stagger (GSAP timeline)
+ *   · Scroll    — reveal-up, media scale-in, stat count-up, read-progress bar
+ *   · Fallbacks — everything degrades to plain visible content if GSAP is
+ *                 unavailable, and collapses to instant state under
+ *                 prefers-reduced-motion. Never hide content in CSS.
+ */
+(() => {
+  "use strict";
+
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduceMotion = motionQuery.matches;
+
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+  const hasGSAP = typeof gsap !== "undefined";
+  const canAnimate = hasGSAP && !reduceMotion;
+
+  if (hasGSAP && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  const DESKTOP = window.matchMedia("(min-width: 60.0625rem)");
+
+  /* ======================================================================
+   * 1 · Navigation — scroll state, hamburger→X, animated dropdown panel
+   * ==================================================================== */
+  const nav = document.querySelector(".nav");
+
+  if (nav) {
+    const toggle = nav.querySelector(".nav__sheet-toggle");
+    const panel = nav.querySelector(".nav__panel");
+    const scrim = nav.querySelector("[data-menu-scrim]");
+    const panelInner = nav.querySelector(".nav__panel-inner");
+    const panelItems = panel ? panel.querySelectorAll(".nav__link, .nav__panel-cta") : [];
+
+    if (canAnimate) nav.classList.add("is-gsap");
+
+    /* --- frosted bar past the fold ------------------------------------ */
+    let ticking = false;
+    const syncScrolled = () => {
+      nav.classList.toggle("is-scrolled", window.scrollY > 12);
+      ticking = false;
+    };
+    syncScrolled();
+    window.addEventListener("scroll", () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(syncScrolled); }
+    }, { passive: true });
+
+    /* --- open / close -------------------------------------------------- */
+    let isOpen = false;
+    let tl = null;
+    let scrollLockY = 0;
+
+    const lockScroll = () => {
+      scrollLockY = window.scrollY;
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollLockY}px`;
+      document.body.style.width = "100%";
+    };
+    const unlockScroll = () => {
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.width = "";
+      window.scrollTo(0, scrollLockY);
+    };
+
+    const buildTimeline = () => {
+      // Panel drops from 0 height so the bar appears to "push" it open.
+      const t = gsap.timeline({
+        paused: true,
+        defaults: { ease: "power3.out" },
+        onStart: () => { panel.hidden = false; scrim.hidden = false; },
+        onReverseComplete: () => { panel.hidden = true; scrim.hidden = true; },
+      });
+
+      t.fromTo(panel,
+        { height: 0, opacity: 0 },
+        { height: () => panelInner.offsetHeight, opacity: 1, duration: 0.42 }, 0);
+
+      t.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0);
+
+      t.fromTo(panelItems,
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.34, stagger: 0.055 }, 0.1);
+
+      // Let height go back to auto once open, so rotation/resize can't clip it.
+      t.set(panel, { height: "auto" });
+      return t;
+    };
+
+    const setOpenState = (open) => {
+      isOpen = open;
+      nav.dataset.menu = open ? "open" : "closed";
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      open ? lockScroll() : unlockScroll();
+    };
+
+    const openMenu = () => {
+      if (isOpen) return;
+      setOpenState(true);
+      if (canAnimate) {
+        if (!tl) tl = buildTimeline();
+        tl.invalidate().play(0);
+      } else {
+        panel.hidden = false;
+        scrim.hidden = false;
+      }
+    };
+
+    const closeMenu = ({ instant = false } = {}) => {
+      if (!isOpen) return;
+      setOpenState(false);
+      if (canAnimate && tl) {
+        if (instant) {
+          tl.pause(0);
+          panel.hidden = true;
+          scrim.hidden = true;
+        } else {
+          // Exit at ~75% of the entrance, per the motion scale.
+          tl.timeScale(1.35).reverse();
+        }
+      } else {
+        panel.hidden = true;
+        scrim.hidden = true;
+      }
+    };
+
+    if (toggle && panel && scrim) {
+      toggle.addEventListener("click", () => (isOpen ? closeMenu() : openMenu()));
+      scrim.addEventListener("click", () => closeMenu());
+      panel.querySelectorAll("a").forEach((a) =>
+        a.addEventListener("click", () => closeMenu({ instant: true })));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isOpen) { closeMenu(); toggle.focus(); }
+      });
+
+      // Keep focus inside the open panel.
+      document.addEventListener("focusin", (e) => {
+        if (isOpen && !nav.contains(e.target)) {
+          panel.querySelector("a")?.focus();
+        }
+      });
+
+      // Crossing into desktop must not strand a locked body or hidden panel.
+      const handleBreakpoint = (e) => {
+        if (e.matches && isOpen) closeMenu({ instant: true });
+      };
+      DESKTOP.addEventListener("change", handleBreakpoint);
+
+      window.addEventListener("resize", () => {
+        if (isOpen && canAnimate && tl) {
+          gsap.set(panel, { height: "auto" });
+        }
+      });
+    }
+  }
+
+  /* ======================================================================
+   * 2 · Scroll animations
+   * ==================================================================== */
+  const REVEAL_SELECTOR = [
+    ".section-head",
+    ".reveal",
+    ".mv-block",
+    ".values-list .value-item",
+    ".partner",
+    ".gallery__item",
+    ".contact-row",
+    ".wompi-card",
+    ".closer > *",
+    ".reel > div > *",
+  ].join(",");
+
+  if (canAnimate && ScrollTrigger) {
+    /* --- 2a · hero entrance (one orchestrated moment) ------------------ */
+    const heroEls = document.querySelectorAll("[data-hero-reveal]");
+    if (heroEls.length) {
+      gsap.from(heroEls, {
+        opacity: 0,
+        y: 18,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: 0.1,
+        delay: 0.05,
+      });
+    }
+
+    /* --- 2b · reveal-up for everything below the fold ------------------ */
+    // Grouped containers stagger together; loose elements reveal on their own.
+    document.querySelectorAll("[data-reveal-group]").forEach((group) => {
+      const items = group.querySelectorAll(".reveal");
+      if (!items.length) return;
+      gsap.from(items, {
+        opacity: 0,
+        y: 20,
+        duration: 0.6,
+        ease: "power3.out",
+        stagger: 0.08,
+        scrollTrigger: { trigger: group, start: "top 85%", once: true },
+      });
+    });
+
+    const loose = Array.from(document.querySelectorAll(REVEAL_SELECTOR)).filter(
+      (el) => !el.closest("[data-reveal-group]") && !el.closest(".hero")
+    );
+    loose.forEach((el) => {
+      gsap.from(el, {
+        opacity: 0,
+        y: 18,
+        duration: 0.55,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+      });
+    });
+
+    /* --- 2c · media scale-in (calm; no parallax scrubbing) ------------- */
+    document
+      .querySelectorAll(".step__media, .service__media, .stat__media, .form-photo, .product-card__media")
+      .forEach((fig) => {
+        fig.classList.add("reveal-media");
+        const media = fig.querySelector("img, video");
+        if (!media) return;
+        gsap.from(media, {
+          scale: 1.08,
+          duration: 1.1,
+          ease: "power2.out",
+          scrollTrigger: { trigger: fig, start: "top 90%", once: true },
+        });
+      });
+
+    /* --- 2d · step-sequence numbers ------------------------------------ */
+    document.querySelectorAll(".step__stage").forEach((stage) => {
+      gsap.from(stage, {
+        opacity: 0,
+        x: -14,
+        duration: 0.5,
+        ease: "power3.out",
+        scrollTrigger: { trigger: stage, start: "top 90%", once: true },
+      });
+    });
+
+    /* --- 2e · read-progress hairline ----------------------------------- */
+    const progress = document.querySelector("[data-progress]");
+    if (progress) {
+      gsap.to(progress, {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.25,
+        },
+      });
+    }
+
+    // Images settle after load; stale trigger positions cause early/late fires.
+    window.addEventListener("load", () => ScrollTrigger.refresh());
+  }
+
+  /* ======================================================================
+   * 3 · Stat count-up
+   * ==================================================================== */
+  document.querySelectorAll("[data-count-to]").forEach((el) => {
+    const raw = el.dataset.countTo;                       // e.g. "2.425" (es-CO)
+    const target = parseFloat(raw.replace(/\./g, "").replace(",", "."));
+
+    if (!canAnimate || !ScrollTrigger || Number.isNaN(target)) {
+      el.textContent = raw;
+      return;
+    }
+
+    const counter = { val: 0 };
+    el.textContent = "0";
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 90%",
+      once: true,
+      onEnter: () => {
+        gsap.to(counter, {
+          val: target,
+          duration: 1.5,
+          ease: "power2.out",
+          onUpdate: () => {
+            el.textContent = Math.round(counter.val).toLocaleString("es-CO");
+          },
+          onComplete: () => { el.textContent = raw; },
+        });
+      },
+    });
+  });
+
+  /* ======================================================================
+   * 4 · Reel video — click to play
+   * ==================================================================== */
+  document.querySelectorAll("[data-reel]").forEach((wrap) => {
+    const video = wrap.querySelector("video");
+    const btn = wrap.querySelector(".reel__play-btn");
+    if (!video || !btn) return;
+    btn.addEventListener("click", () => {
+      video.play();
+      wrap.dataset.playing = "true";
+    });
+    video.addEventListener("pause", () => { wrap.dataset.playing = "false"; });
+    video.addEventListener("ended", () => { wrap.dataset.playing = "false"; });
+  });
+
+  /* ======================================================================
+   * 5 · Contact form — no backend; hands off to the visitor's mail client
+   * ==================================================================== */
+  const form = document.querySelector("[data-contact-form]");
+  if (form) {
+    const status = form.querySelector(".form-status");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = form.nombre.value.trim();
+      const email = form.correo.value.trim();
+      const message = form.mensaje.value.trim();
+      if (!name || !email || !message) {
+        if (status) {
+          status.textContent = "Completa nombre, correo y mensaje antes de enviar.";
+          status.dataset.state = "error";
+        }
+        return;
+      }
+      const subject = encodeURIComponent(`Contacto desde la web — ${name}`);
+      const body = encodeURIComponent(`Nombre: ${name}\nCorreo: ${email}\n\n${message}`);
+      window.location.href = `mailto:info@corporacinavd.org?subject=${subject}&body=${body}`;
+      if (status) {
+        status.textContent = "Abriendo tu cliente de correo para enviar el mensaje…";
+        status.dataset.state = "success";
+      }
+    });
+  }
+
+  /* ======================================================================
+   * 6 · Footer year
+   * ==================================================================== */
+  document.querySelectorAll("[data-year]").forEach((el) => {
+    el.textContent = new Date().getFullYear();
+  });
+})();
