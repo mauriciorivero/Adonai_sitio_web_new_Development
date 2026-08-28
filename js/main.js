@@ -329,7 +329,7 @@
       }
       const subject = encodeURIComponent(`Contacto desde la web — ${name}`);
       const body = encodeURIComponent(`Nombre: ${name}\nCorreo: ${email}\n\n${message}`);
-      window.location.href = `mailto:info@corporacinavd.org?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:info@corporacionad.org?subject=${subject}&body=${body}`;
       if (status) {
         status.textContent = "Abriendo tu cliente de correo para enviar el mensaje…";
         status.dataset.state = "success";
