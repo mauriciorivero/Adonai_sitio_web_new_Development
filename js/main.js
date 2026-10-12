@@ -3,7 +3,8 @@
  *
  * Motion contract:
  *   · Menu      — hamburger→X morph + panel drop + link stagger (GSAP timeline)
- *   · Scroll    — reveal-up, media scale-in, stat count-up, read-progress bar
+ *   · Scroll    — reveal-up, media scale-in, stat count-up, read-progress bar,
+ *                 full-bleed hero parallax + fade-out (Somos)
  *   · Fallbacks — everything degrades to plain visible content if GSAP is
  *                 unavailable, and collapses to instant state under
  *                 prefers-reduced-motion. Never hide content in CSS.
@@ -186,6 +187,47 @@
         ease: "power3.out",
         stagger: 0.1,
         delay: 0.05,
+      });
+    }
+
+    /* --- 2a' · full-bleed hero parallax (Somos) ------------------------ */
+    // The photo drifts down slower than the page and dissolves away as the
+    // next section arrives. Scrubbed to scroll, so it is gated with the rest
+    // of `canAnimate` — reduced-motion users get the static hero.
+    const parallaxHero = document.querySelector("[data-hero-parallax]");
+    if (parallaxHero) {
+      const media = parallaxHero.querySelector("[data-hero-media]");
+      const layer = parallaxHero.querySelector("[data-hero-layer]");
+      const photo = media && media.querySelector("img");
+
+      // The hero sits just below the fixed bar, so scrubbing starts at scroll 0.
+      // Always measured on the (untransformed) section, over `distance` px.
+      const navOffset = () =>
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      const scrubOver = (distance) => ({
+        trigger: parallaxHero,
+        start: () => `top ${navOffset()}px`,
+        end: () => `+=${distance()}`,
+        scrub: 0.4,
+      });
+
+      // Photo is the LCP — settle it in by scale only, never hide it.
+      if (photo) gsap.from(photo, { scale: 1.06, duration: 1.6, ease: "power2.out" });
+
+      const mm = gsap.matchMedia();
+
+      // Desktop: photo fades into the paper; copy lifts away and clears first
+      // so light text never sits on a half-faded background.
+      mm.add(DESKTOP.media, () => {
+        gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: scrubOver(() => parallaxHero.offsetHeight) })
+          .to(media, { yPercent: 28, opacity: 0, duration: 1 }, 0)
+          .to(layer, { yPercent: -18, opacity: 0, duration: 0.45 }, 0);
+      });
+
+      // Stacked: only the photo drifts and fades into the dark band below it;
+      // the copy stays put so it can still be read.
+      mm.add("(max-width: 60rem)", () => {
+        gsap.to(media, { yPercent: 22, opacity: 0, ease: "none", scrollTrigger: scrubOver(() => media.offsetHeight) });
       });
     }
 

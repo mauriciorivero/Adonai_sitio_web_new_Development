@@ -362,7 +362,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .hero__media img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Per-page hero framing overrides */
-.hero--somos .hero__media img { object-position: 68% 50%; }
+/* Somos: crop from the left (plants) so the mothers stay clear of the copy column */
+.hero--somos .hero__media img { object-position: 85% 35%; }
 .hero--apoya .hero__media img { object-position: 50% 15%; }
 .hero--contacto .hero__media img { object-position: 50% 20%; }
 
@@ -387,6 +388,94 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 @media (max-width: 60rem) {
   .hero--compact { padding-block: calc(var(--nav-h) + var(--space-lg)) var(--space-lg); }
   .hero--compact .hero__media { aspect-ratio: 16 / 9; }
+}
+
+/* Full-bleed photo hero (Somos). The photo spans the viewport; the copy sits
+   over its right ~36%, where the frame is only the plant wall, so the mothers
+   on the left are never covered. Height tracks the photo's 16:9 so the frame
+   stays whole on common desktops. Parallax/fade is driven by GSAP (main.js). */
+.hero--full {
+  --hero-scrim: 19% 0.02 40;   /* warm ink, used as oklch(var(--hero-scrim) / α) */
+  margin-top: var(--nav-h);
+  padding-block: var(--space-2xl);
+  min-height: clamp(36rem, 56.25vw, calc(100vh - var(--nav-h)));
+  min-height: clamp(36rem, 56.25vw, calc(100svh - var(--nav-h)));
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero--full .hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+  background: oklch(var(--hero-scrim));   /* dark field while the photo loads */
+}
+/* Scrim: clear over the mothers, deepening behind the copy column */
+.hero--full .hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    oklch(var(--hero-scrim) / 0) 0%,
+    oklch(var(--hero-scrim) / 0) 52%,
+    oklch(var(--hero-scrim) / 0.5) 62%,
+    oklch(var(--hero-scrim) / 0.76) 72%,
+    oklch(var(--hero-scrim) / 0.84) 100%);
+  pointer-events: none;
+}
+.hero--full .hero__inner {
+  width: 100%;
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
+}
+.hero--full .hero__copy {
+  grid-column: 2;
+  max-width: 34rem;
+  color: var(--color-paper);
+}
+.hero--full h1 {
+  font-size: clamp(2rem, 1.2rem + 2.3vw, 3.6rem);
+  text-wrap: balance;
+  text-shadow: 0 1px 18px oklch(var(--hero-scrim) / 0.35);
+}
+.hero--full .hero__lede { color: color-mix(in oklch, var(--color-paper) 88%, transparent); }
+
+/* Phones/tablets: no room beside the mothers, so the photo sits on top and
+   dissolves into a dark band; the copy overlaps only that faded edge. */
+@media (max-width: 60rem) {
+  .hero--full {
+    display: block;
+    min-height: 0;
+    padding-block: 0 var(--space-2xl);
+    background: oklch(var(--hero-scrim));
+  }
+  .hero--full .hero__media {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .hero--full .hero__media::after {
+    background: linear-gradient(180deg,
+      oklch(var(--hero-scrim) / 0) 50%,
+      oklch(var(--hero-scrim) / 0.6) 78%,
+      oklch(var(--hero-scrim)) 100%);
+  }
+  .hero--somos .hero__media img { object-position: 26% 50%; }
+  .hero--full .hero__inner {
+    display: block;
+    position: relative;
+    margin-top: calc(-1 * var(--space-2xl));
+  }
+  .hero--full .hero__copy { max-width: 36rem; }
+}
+@media (max-width: 30rem) {
+  .hero--full .hero__media { aspect-ratio: 1 / 1; }
 }
 
 /* ============================= Floating help pill ============================= */
