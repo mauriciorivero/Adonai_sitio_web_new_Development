@@ -505,6 +505,75 @@
   }
 
   /* ======================================================================
+   * 6b · Video lightbox — a product cover opens its video full-screen. The
+   *      frame grows out of the cover on ease-in and plays with sound, since
+   *      the click is the user gesture. Escape, the × and the backdrop close it.
+   * ==================================================================== */
+  const videoLightbox = document.querySelector("[data-lightbox-video]");
+  const videoTriggers = document.querySelectorAll("[data-video-open]");
+  if (videoLightbox && videoTriggers.length) {
+    const lbvStage = videoLightbox.querySelector("[data-lbv-stage]");
+    const lbvVideo = videoLightbox.querySelector("[data-lbv-video]");
+    const lbvClose = videoLightbox.querySelector("[data-lbv-close]");
+    const easeInCurve = getComputedStyle(document.documentElement).getPropertyValue("--ease-in").trim();
+    const DUR_V = 420;
+    let lbvTrigger = null;
+
+    // Same FLIP as the photo lightbox: the video is morphed to and from the cover's box.
+    const morphVideo = (rect, reverse) => {
+      const f = lbvVideo.getBoundingClientRect();
+      const dx = (rect.left + rect.width / 2) - (f.left + f.width / 2);
+      const dy = (rect.top + rect.height / 2) - (f.top + f.height / 2);
+      const s = Math.min(rect.width / f.width, rect.height / f.height);
+      const frames = [{ transform: `translate(${dx}px, ${dy}px) scale(${s})` }, { transform: "none" }];
+      return lbvVideo.animate(reverse ? frames.reverse() : frames, { duration: DUR_V, easing: easeInCurve });
+    };
+
+    const openVideo = (trigger) => {
+      lbvTrigger = trigger;
+      videoLightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+      lbvClose.focus({ preventScroll: true });
+      // Play straight from the click so browsers allow sound.
+      lbvVideo.play().catch(() => {});
+      if (reduceMotion) return;
+      videoLightbox.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+      morphVideo(trigger.getBoundingClientRect(), false);
+    };
+
+    const closeVideo = () => {
+      if (videoLightbox.hidden) return;
+      lbvVideo.pause();
+      const done = () => {
+        videoLightbox.hidden = true;
+        document.body.style.overflow = "";
+        if (lbvTrigger) lbvTrigger.focus({ preventScroll: true });
+      };
+      if (reduceMotion) return done();
+      const rect = lbvTrigger && lbvTrigger.getBoundingClientRect();
+      const visible = rect && rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+      const anim = visible
+        ? morphVideo(rect, true)
+        : videoLightbox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease-in" });
+      anim.onfinish = done;
+    };
+
+    videoTriggers.forEach((t) => t.addEventListener("click", () => openVideo(t)));
+    lbvClose.addEventListener("click", () => closeVideo());
+    lbvStage.addEventListener("click", (e) => { if (e.target === lbvStage) closeVideo(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (videoLightbox.hidden) return;
+      if (e.key === "Escape") closeVideo();
+      else if (e.key === "Tab") {
+        // Keep Tab inside the dialog: the video's own controls and the close button.
+        e.preventDefault();
+        (document.activeElement === lbvClose ? lbvVideo : lbvClose).focus();
+      }
+    });
+  }
+
+  /* ======================================================================
    * 7 · Footer year
    * ==================================================================== */
   document.querySelectorAll("[data-year]").forEach((el) => {

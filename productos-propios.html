@@ -62,13 +62,12 @@
       <div class="hero__copy" data-hero-reveal>
         <span class="kicker">Productos propios</span>
         <h1>Lo inesperado asusta, pero también trae soluciones dignas.</h1>
-        <p class="hero__lede">Estamos para ti. Estas son las iniciativas propias que sostienen económicamente nuestro trabajo.</p>
         <div class="hero__actions">
           <a class="btn btn--accent" href="https://wa.me/573225243993" target="_blank" rel="noopener">Quiero conocer más</a>
         </div>
       </div>
       <figure class="hero__media" data-hero-reveal>
-        <img src="assets/img/momento-02.jpg" alt="Entrega de un producto de Adonai a una madre del programa." width="1200" height="900" fetchpriority="high">
+        <img src="assets/img/Productos_propios.jpg" alt="Entrega de un producto de Adonai a una madre del programa." width="1200" height="900" fetchpriority="high">
       </figure>
     </div>
   </section>
@@ -77,21 +76,25 @@
     <div class="wrap">
       <header class="section-head section-head--wide">
         <h2 id="productos-h">Nuestros productos</h2>
-        <p>Cada iniciativa tiene un video comercial propio. Los videos están en producción — aquí va la primera mirada.</p>
+        <p>Estas son las iniciativas propias que sostienen económicamente nuestro trabajo.</p>
       </header>
 
       <div class="product-grid" data-reveal-group>
         <article class="product-card reveal">
-          <div class="product-card__media">
-            <div class="product-card__pending">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 5 5h13l-2 3.5"/><rect x="3" y="8.5" width="18" height="11" rx="1.5"/><path d="M8 8.5 10 5M14 8.5 16 5"/></svg>
-              <span>Video comercial en producción</span>
-            </div>
-          </div>
+          <button class="product-card__media product-card__media--video" type="button" data-video-open aria-label="Reproducir el video comercial de VIVELON, Jabón de la Vida">
+            <img src="assets/img/vivelon-cover.jpg" alt="" width="1088" height="576" loading="lazy">
+            <span class="product-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
+          </button>
           <span class="product-card__tag">Producto</span>
-          <h3>Jabón de la Vida</h3>
-          <p>Cumple tres propósitos: sensibilizar en la defensa provida, apoyar económicamente la obra y ofrecer un producto esencial, amigable con el medio ambiente, para cada hogar. Al comprarlo, te unes a esta misión.</p>
-          <a class="btn btn--outline btn--sm" href="apoya.html">Cómo comprarlo</a>
+          <h3>VIVELON - Jabón de la Vida</h3>
+          <p>Más que un jabón, una causa</p>
+          <ol>
+            <li>Sensibiliza a las personas en la defensa de la vida.</li>
+            <li>El 100% de las utilidades se destinan a la causa provida.</li>
+            <li>Producto de primera necesidad: un jabón bajo en tensioactivos y con espuma reducida, amigable con el medio ambiente.</li>
+          </ol>
+          <p>El Jabón de la Vida no es un producto cualquiera: cada compra es un aporte directo a la defensa de la vida. Al usarlo, apoyes una gran causa y fortaleces nuestra misión provida.</p>
+          <a class="btn btn--outline btn--sm" href="https://wa.me/573152623326" target="_blank" rel="noopener">Cómo comprarlo</a>
         </article>
 
         <article class="product-card reveal">
@@ -103,8 +106,8 @@
           </div>
           <span class="product-card__tag">Iniciativa</span>
           <h3>Ropero</h3>
-          <p>Donaciones de ropa en buen estado que se convierten en apoyo directo e inmediato para las madres y bebés que acompañamos.</p>
-          <a class="btn btn--outline btn--sm" href="apoya.html">Cómo donar</a>
+          <p>Venta de moda circular en buen estado para apoyar la obra.</p>
+          <a class="btn btn--outline btn--sm" href="https://wa.me/573152623326" target="_blank" rel="noopener">Cómo donar</a>
         </article>
 
         <article class="product-card reveal">
@@ -117,7 +120,7 @@
           <span class="product-card__tag">Iniciativa</span>
           <h3>Capacitaciones</h3>
           <p>Capacitaciones en Formación en finanzas personales de grupos pequeños y empresariales como estrategia de reciprocidad con la corporación.</p>
-          <a class="btn btn--outline btn--sm" href="contacto.html">Quiero saber más</a>
+          <a class="btn btn--outline btn--sm" href="https://wa.me/573152623326" target="_blank" rel="noopener">Quiero saber más</a>
         </article>
       </div>
     </div>
@@ -127,8 +130,7 @@
     <h2>Cada compra sostiene esta labor.</h2>
     <p style="color:var(--color-ink-2);">Comprar el Jabón de la Vida, donar ropa o vincularte a una capacitación son formas concretas de apoyar.</p>
     <div class="closer__actions">
-      <a class="btn btn--accent" href="apoya.html">Apoya esta labor</a>
-      <a class="btn btn--outline" href="contacto.html">Contáctanos</a>
+      <a class="btn btn--accent" href="https://wa.me/573152623326" target="_blank" rel="noopener">Apoya esta labor</a>
     </div>
   </section>
 
@@ -183,6 +185,17 @@
   <span>¿Necesitas ayuda?</span>
 </a>
 
+<div class="lightbox lightbox--video" data-lightbox-video hidden role="dialog" aria-modal="true" aria-label="Video comercial de VIVELON, Jabón de la Vida">
+  <div class="lightbox__stage" data-lbv-stage>
+    <video class="lightbox__video" data-lbv-video width="1088" height="576" poster="assets/img/vivelon-cover.jpg" playsinline controls preload="none" aria-label="Comercial de VIVELON, Jabón de la Vida">
+      <source src="assets/video/Comercial_Vivelon.mp4" type="video/mp4">
+      Tu navegador no puede reproducir este video.
+    </video>
+  </div>
+  <button class="lightbox__btn lightbox__btn--close" type="button" data-lbv-close aria-label="Cerrar video">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="js/main.js"></script>
