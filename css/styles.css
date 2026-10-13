@@ -369,7 +369,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   gap: var(--space-2xl);
   align-items: center;
 }
-.hero__lede { font-size: var(--text-lg); color: var(--color-ink-2); max-width: 34rem; }
+.hero__lede {
+  font-family: var(--font-display);   /* same family as the hero title */
+  font-weight: 500;
+  font-size: var(--text-lg);
+  color: var(--color-ink-2);
+  max-width: 34rem;
+}
 .hero__actions { display: flex; gap: var(--space-md); flex-wrap: wrap; margin-top: var(--space-lg); }
 .hero__media {
   aspect-ratio: 4 / 5;
@@ -463,8 +469,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-shadow: 0 1px 18px oklch(var(--hero-scrim) / 0.35);
 }
 .hero--full .hero__lede {
-  font-family: var(--font-display);
-  font-weight: 500;
   color: color-mix(in oklch, var(--color-paper) 88%, transparent);
 }
 
