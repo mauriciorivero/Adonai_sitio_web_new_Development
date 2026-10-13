@@ -38,10 +38,18 @@
 
     if (canAnimate) nav.classList.add("is-gsap");
 
-    /* --- frosted bar past the fold ------------------------------------ */
+    /* --- floating pill: full at load, shrinks once the page scrolls --- */
+    // Hysteresis (32px down / 8px back up) keeps it from flickering at the edge.
+    // Frozen while the menu is open, since the page is scroll-locked then.
     let ticking = false;
+    let small = false;
     const syncScrolled = () => {
-      nav.classList.toggle("is-scrolled", window.scrollY > 12);
+      const y = window.scrollY;
+      if (nav.dataset.menu !== "open") {
+        if (!small && y > 32) small = true;
+        else if (small && y < 8) small = false;
+        nav.classList.toggle("is-small", small);
+      }
       ticking = false;
     };
     syncScrolled();
@@ -200,13 +208,10 @@
       const layer = parallaxHero.querySelector("[data-hero-layer]");
       const photo = media && media.querySelector("img");
 
-      // The hero sits just below the fixed bar, so scrubbing starts at scroll 0.
-      // Always measured on the (untransformed) section, over `distance` px.
-      const navOffset = () =>
-        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      // The hero starts at the top of the page, so scrubbing starts at scroll 0.
       const scrubOver = (distance) => ({
         trigger: parallaxHero,
-        start: () => `top ${navOffset()}px`,
+        start: "top top",
         end: () => `+=${distance()}`,
         scrub: 0.4,
       });
@@ -380,7 +385,127 @@
   }
 
   /* ======================================================================
-   * 6 · Footer year
+   * 6 · Gallery lightbox — the photo grows out of its thumbnail (ease-in),
+   *     prev/next, keyboard. Without JS the thumbnails stay plain links.
+   * ==================================================================== */
+  const gallery = document.querySelector(".gallery");
+  const lightbox = document.querySelector("[data-lightbox]");
+  if (gallery && lightbox) {
+    const items = Array.from(gallery.querySelectorAll(".gallery__item"));
+    const stage = lightbox.querySelector("[data-lb-stage]");
+    const lbImg = lightbox.querySelector("[data-lb-img]");
+    const lbCount = lightbox.querySelector("[data-lb-count]");
+    const btnClose = lightbox.querySelector("[data-lb-close]");
+    const btnPrev = lightbox.querySelector("[data-lb-prev]");
+    const btnNext = lightbox.querySelector("[data-lb-next]");
+    const controls = [btnClose, btnPrev, btnNext];
+
+    const easeIn = getComputedStyle(document.documentElement).getPropertyValue("--ease-in").trim();
+    const DUR = 420;
+
+    let current = 0;
+    let lastTrigger = null;
+
+    const thumbOf = (i) => items[i].querySelector("img");
+
+    const setPhoto = (i) => {
+      current = (i + items.length) % items.length;
+      const thumb = thumbOf(current);
+      lbImg.src = items[current].getAttribute("href");
+      lbImg.alt = thumb.alt;
+      lbCount.textContent = `${current + 1} / ${items.length}`;
+    };
+
+    // Morph the full-size photo to/from its thumbnail rectangle (FLIP).
+    // Uses the uniform scale that keeps the photo inside the thumb so it never
+    // stretches; ease-in per the motion scale.
+    const morph = (rect, reverse) => {
+      const f = lbImg.getBoundingClientRect();
+      const dx = (rect.left + rect.width / 2) - (f.left + f.width / 2);
+      const dy = (rect.top + rect.height / 2) - (f.top + f.height / 2);
+      const s = Math.min(rect.width / f.width, rect.height / f.height);
+      const from = `translate(${dx}px, ${dy}px) scale(${s})`;
+      const frames = [{ transform: from }, { transform: "none" }];
+      return lbImg.animate(reverse ? frames.reverse() : frames, { duration: DUR, easing: easeIn });
+    };
+
+    const isVisibleRect = (r) => r.width > 0 && r.height > 0 &&
+      r.bottom > 0 && r.top < window.innerHeight;
+
+    const open = async (i, trigger) => {
+      lastTrigger = trigger;
+      setPhoto(i);
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+      if (!lbImg.complete) await new Promise((r) => lbImg.addEventListener("load", r, { once: true }));
+      btnClose.focus({ preventScroll: true });
+      if (reduceMotion) return;
+
+      lightbox.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+      const rect = thumbOf(current).getBoundingClientRect();
+      if (isVisibleRect(rect)) {
+        morph(rect, false);
+      } else {
+        lbImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUR, easing: easeIn });
+      }
+    };
+
+    const close = () => {
+      if (lightbox.hidden) return;
+      const done = () => {
+        lightbox.hidden = true;
+        document.body.style.overflow = "";
+        if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+      };
+      if (reduceMotion) return done();
+      const rect = lastTrigger && thumbOf(current).getBoundingClientRect();
+      const anim = rect && isVisibleRect(rect)
+        ? morph(rect, true)
+        : lightbox.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease-in" });
+      anim.onfinish = done;
+    };
+
+    // Switching photos: fade the new one in with the same ease.
+    const step = (dir) => {
+      setPhoto(current + dir);
+      if (reduceMotion) return;
+      const wait = lbImg.complete ? Promise.resolve() :
+        new Promise((r) => lbImg.addEventListener("load", r, { once: true }));
+      wait.then(() => lbImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: easeIn }));
+    };
+
+    gallery.addEventListener("click", (e) => {
+      const item = e.target.closest(".gallery__item");
+      if (!item || !gallery.contains(item)) return;
+      e.preventDefault();
+      open(items.indexOf(item), item);
+    });
+
+    btnClose.addEventListener("click", () => close());
+    btnPrev.addEventListener("click", () => step(-1));
+    btnNext.addEventListener("click", () => step(1));
+    // Click on the dark backdrop (not the photo or controls) closes.
+    stage.addEventListener("click", (e) => { if (e.target === stage) close(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (lightbox.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") step(-1);
+      else if (e.key === "ArrowRight") step(1);
+      else if (e.key === "Tab") {
+        // Keep focus inside the dialog.
+        const idx = controls.indexOf(document.activeElement);
+        e.preventDefault();
+        const next = e.shiftKey
+          ? controls[(idx - 1 + controls.length) % controls.length]
+          : controls[(idx + 1) % controls.length];
+        next.focus();
+      }
+    });
+  }
+
+  /* ======================================================================
+   * 7 · Footer year
    * ==================================================================== */
   document.querySelectorAll("[data-year]").forEach((el) => {
     el.textContent = new Date().getFullYear();

@@ -66,7 +66,15 @@
   --page-max:    75rem;
   --page-gutter: clamp(1.15rem, 4vw, 3rem);
   --measure:     65ch;
-  --nav-h:       76px;   /* overridden to 64px at ≤60rem — every hero offsets from this */
+  /* Floating pill nav: big (full logo) at load, small (minimal mark) once scrolled */
+  --pill-top:      16px;
+  --pill-h-big:    80px;
+  --pill-h-small:  56px;
+  --logo-full-h:   56px;
+  --logo-min-h:    34px;
+  --brand-w-big:   102px;   /* = full logo width at its height */
+  --brand-w-small: 32px;    /* = minimal mark width at its height */
+  --header-h:      calc(var(--pill-top) + var(--pill-h-big));   /* clearance every hero offsets from */
   --tap:         44px;   /* WCAG minimum touch target */
 
   /* ---------- Radius ---------- */
@@ -103,5 +111,13 @@
 
 /* Shorter bar on phones/tablets buys back ~12px of vertical reading space. */
 @media (max-width: 60rem) {
-  :root { --nav-h: 64px; }
+  :root {
+    --pill-top: 12px;
+    --pill-h-big: 72px;
+    --pill-h-small: 54px;
+    --logo-full-h: 52px;
+    --logo-min-h: 32px;
+    --brand-w-big: 95px;
+    --brand-w-small: 30px;
+  }
 }

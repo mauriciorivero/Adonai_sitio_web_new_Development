@@ -146,34 +146,66 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   .btn--sm { min-height: var(--tap); }
 }
 
-/* ============================= Nav (N1b-derived) ============================= */
+/* ============================= Nav — floating pill (N5) =============================
+   Big pill with the full logo at page load; once the page scrolls it shrinks to
+   the compact pill with the minimal mark. One class on the header (.is-small),
+   set from the scroll position in main.js, drives every size and logo change —
+   all as CSS transitions. The header is a click-through full-width layer; only
+   the pill, the drop-down panel and the scrim take pointer events. */
 .nav {
   position: fixed;
-  inset: 0 0 auto;
+  top: var(--pill-top);
+  left: var(--page-gutter);
+  right: var(--page-gutter);
   z-index: var(--z-sticky);
-  background: color-mix(in oklch, var(--color-paper) 0%, transparent);
-  border-bottom: 1px solid transparent;
-  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
-}
-.nav.is-scrolled {
-  background: color-mix(in oklch, var(--color-paper) 90%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-bottom-color: var(--color-rule);
-  box-shadow: var(--shadow-whisper);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 .nav__inner {
-  max-width: var(--page-max);
-  margin-inline: auto;
-  padding-inline: var(--page-gutter);
-  height: var(--nav-h);
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
   align-items: center;
   gap: var(--space-lg);
-  transition: height var(--dur-short) var(--ease-out);
+  height: var(--pill-h-big);
+  max-width: 100%;
+  padding: 0 var(--space-xs) 0 var(--space-sm);
+  border: var(--rule-hair) solid color-mix(in oklch, var(--color-ink) 14%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--color-paper) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.6), var(--shadow-lift);
+  transition: height var(--dur-long) var(--ease-in-out);
 }
+.nav.is-small .nav__inner { height: var(--pill-h-small); }
 
-/* Scroll-progress hairline, driven by GSAP ScrollTrigger */
+/* Brand: a box whose width animates between the two logos; the logos crossfade inside it */
+.nav__brand {
+  position: relative;
+  align-self: stretch;
+  flex-shrink: 0;
+  width: var(--brand-w-big);
+  transition: width var(--dur-long) var(--ease-in-out);
+}
+.nav.is-small .nav__brand { width: var(--brand-w-small); }
+.nav__logo {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: auto;
+  max-width: none;
+  transform: translateY(-50%);
+  transition: opacity var(--dur-long) var(--ease-in-out), transform var(--dur-long) var(--ease-in-out);
+}
+.nav__logo--full { height: var(--logo-full-h); }
+.nav__logo--min { height: var(--logo-min-h); opacity: 0; transform: translateY(-50%) scale(0.6); }
+.nav.is-small .nav__logo--full { opacity: 0; transform: translateY(-50%) scale(0.6); }
+.nav.is-small .nav__logo--min { opacity: 1; transform: translateY(-50%) scale(1); }
+
+/* Scroll-progress hairline, driven by GSAP ScrollTrigger; clipped to the pill's curve */
 .nav__progress {
   position: absolute;
   left: 0; bottom: 0;
@@ -184,23 +216,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--color-accent);
   pointer-events: none;
 }
-.nav__brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-md);
-  color: var(--color-ink);
-  white-space: nowrap;
-}
-.nav__brand img { height: 34px; width: auto; }
-.nav__brand { min-height: var(--tap); }
-.nav__brand-text { display: flex; flex-direction: column; line-height: 1.05; }
-.nav__brand-text small { font-family: var(--font-body); font-weight: 600; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent-strong); }
 
 .nav__center {
-  justify-self: center;
   display: flex;
   gap: var(--space-lg);
 }
@@ -215,7 +232,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .nav__link:hover, .nav__link[aria-current="page"] { color: var(--color-ink); border-color: var(--color-accent); }
 
-.nav__right { justify-self: end; display: flex; align-items: center; gap: var(--space-sm); }
+.nav__right { display: flex; align-items: center; gap: var(--space-sm); }
+/* The header CTA is a pill too, so its ends follow the curve of the header */
+.nav__right .btn--sm { border-radius: 999px; }
 
 /* ---- Hamburger → X ----------------------------------------------------
    Three absolutely-positioned bars inside a fixed 44px tap target. Absolute
@@ -253,24 +272,26 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .nav[data-menu="open"] .nav__bar:nth-child(3) { --y: 0; --r: -45deg; }
 
 /* ---- Mobile dropdown panel -------------------------------------------
-   A sibling of .nav__inner (never a grid item) so no justify-self can
-   shrink-wrap it, and full-bleed by its own left/right: 0. */
+   A card hanging below the pill. It is a sibling of .nav__inner, so it
+   follows the pill's height as it shrinks. */
 .nav__panel {
   position: absolute;
-  top: var(--nav-h);
+  top: calc(100% + var(--space-xs));
   left: 0;
   right: 0;
+  pointer-events: auto;
   display: none;
   background: var(--color-paper);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lift);
   overflow: hidden;
-  max-height: calc(100dvh - var(--nav-h));
+  max-height: calc(100dvh - var(--pill-top) - var(--pill-h-big) - var(--space-md));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 .nav__panel-inner {
-  padding: var(--space-xs) var(--page-gutter) var(--space-lg);
+  padding: var(--space-xs) var(--space-lg) var(--space-lg);
   display: flex;
   flex-direction: column;
 }
@@ -291,14 +312,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .nav__panel-cta { margin-top: var(--space-lg); }
 .nav__panel-cta .btn { width: 100%; justify-content: center; }
 
-/* Scrim below the panel */
+/* Scrim behind the open panel; sits under the pill (z -1 inside the header) */
 .nav__scrim {
   position: fixed;
-  inset: var(--nav-h) 0 0 0;
+  inset: 0;
+  pointer-events: auto;
   display: none;
   background: color-mix(in oklch, var(--color-ink) 42%, transparent);
   opacity: 0;
-  z-index: -1;                     /* behind the bar, above the page */
+  z-index: -1;
   transition: opacity var(--dur-short) var(--ease-out);
 }
 
@@ -324,13 +346,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   }
 }
 
-/* Narrow phones: reclaim horizontal room in the bar so brand + Dona + burger
-   never collide. Measured tight at 320px before these reductions. */
+/* Narrow phones: reclaim horizontal room in the pill. */
 @media (max-width: 26rem) {
   .nav__inner { gap: var(--space-sm); }
-  .nav__brand img { height: 28px; }
-  .nav__brand { font-size: var(--text-base); }
-  .nav__brand-text small { font-size: 0.52rem; letter-spacing: 0.08em; }
   .nav__right { gap: var(--space-2xs); }
   .nav__right .btn--sm { padding-inline: 0.8rem; }
 }
@@ -342,7 +360,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* ============================= Hero band ============================= */
 .hero {
-  padding-block: calc(var(--nav-h) + var(--space-2xl)) var(--space-3xl);
+  padding-block: calc(var(--header-h) + var(--space-2xl)) var(--space-3xl);
   position: relative;
 }
 .hero__grid {
@@ -368,7 +386,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .hero--contacto .hero__media img { object-position: 50% 20%; }
 
 @media (max-width: 60rem) {
-  .hero { padding-block: calc(var(--nav-h) + var(--space-lg)) var(--space-2xl); }
+  .hero { padding-block: calc(var(--header-h) + var(--space-lg)) var(--space-2xl); }
   .hero__grid { grid-template-columns: 1fr; gap: var(--space-xl); }
   .hero__media { aspect-ratio: 16 / 10; order: -1; }
   .hero__actions { gap: var(--space-sm); }
@@ -381,12 +399,12 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 
 /* Compact hero repeated on interior pages */
-.hero--compact { padding-block: calc(var(--nav-h) + var(--space-xl)) var(--space-xl); }
+.hero--compact { padding-block: calc(var(--header-h) + var(--space-xl)) var(--space-xl); }
 .hero--compact .hero__grid { grid-template-columns: 1.3fr 0.9fr; align-items: center; }
 .hero--compact h1 { font-size: var(--text-display-s); }
 .hero--compact .hero__media { aspect-ratio: 16 / 11; }
 @media (max-width: 60rem) {
-  .hero--compact { padding-block: calc(var(--nav-h) + var(--space-lg)) var(--space-lg); }
+  .hero--compact { padding-block: calc(var(--header-h) + var(--space-lg)) var(--space-lg); }
   .hero--compact .hero__media { aspect-ratio: 16 / 9; }
 }
 
@@ -396,10 +414,10 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
    stays whole on common desktops. Parallax/fade is driven by GSAP (main.js). */
 .hero--full {
   --hero-scrim: 19% 0.02 40;   /* warm ink, used as oklch(var(--hero-scrim) / α) */
-  margin-top: var(--nav-h);
+  margin-top: 0;   /* the photo runs under the floating pill */
   padding-block: var(--space-2xl);
-  min-height: clamp(36rem, 56.25vw, calc(100vh - var(--nav-h)));
-  min-height: clamp(36rem, 56.25vw, calc(100svh - var(--nav-h)));
+  min-height: clamp(36rem, 56.25vw, 100vh);
+  min-height: clamp(36rem, 56.25vw, 100svh);
   display: grid;
   align-items: center;
   overflow: hidden;
@@ -444,7 +462,11 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-wrap: balance;
   text-shadow: 0 1px 18px oklch(var(--hero-scrim) / 0.35);
 }
-.hero--full .hero__lede { color: color-mix(in oklch, var(--color-paper) 88%, transparent); }
+.hero--full .hero__lede {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: color-mix(in oklch, var(--color-paper) 88%, transparent);
+}
 
 /* Phones/tablets: no room beside the mothers, so the photo sits on top and
    dissolves into a dark band; the copy overlaps only that faded edge. */
@@ -556,7 +578,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .stat__media img { width: 100%; height: 100%; object-fit: cover; }
 /* Per-photo framing: zoom/reposition so each stat photo reads clearly at 4:3 */
-.stat__media--1 img { object-position: 100% 65%; transform: scale(1.8); transform-origin: 80% 80%; }
+.stat__media--1 img { object-position: 50% 20%; }
 .stat__media--2 img { object-position: 50% 15%; }
 .stat__media--3 img { object-position: 75% 50%; }
 .stat__media--4 img { object-position: 50% 25%; }
@@ -641,7 +663,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .gallery__item { border-radius: var(--radius-sm); overflow: hidden; }
 .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-long) var(--ease-out); }
-.gallery__item--salon img { object-position: 50% 20%; }
 .gallery__item:hover img { transform: scale(1.04); }
 .gallery__item--tall { grid-row: span 2; }
 .gallery__item--wide { grid-column: span 2; }
@@ -651,8 +672,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 @media (max-width: 30rem) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 6.5rem; }
-  .gallery__item--wide { grid-column: span 2; }
+  .gallery__item--wide { grid-column: auto; }
   .gallery__item--tall { grid-row: span 1; }
+  .gallery__item:last-child { grid-column: span 2; }
 }
 
 /* ============================= Partners / collaborators grid ============================= */
@@ -961,3 +983,64 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 .eyebrow-photo { border-radius: var(--radius-md); overflow: hidden; }
 .eyebrow-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ============================= Lightbox (galería) ============================= */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: oklch(16% 0.02 40 / 0.94);
+}
+.lightbox[hidden] { display: none; }
+.lightbox__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 4.5rem 3.5rem;
+}
+.lightbox__img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 8rem);   /* room left after the stage padding */
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 24px 60px -20px oklch(0% 0 0 / 0.6);
+  user-select: none;
+}
+.lightbox__btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 999px;
+  color: var(--color-paper);
+  background: oklch(30% 0.02 40 / 0.6);
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.lightbox__btn:hover { background: oklch(40% 0.02 40 / 0.85); }
+.lightbox__btn svg { width: 22px; height: 22px; }
+.lightbox__btn--close { top: var(--space-md); right: var(--space-md); }
+.lightbox__btn--prev { left: var(--space-md); top: 50%; transform: translateY(-50%); }
+.lightbox__btn--next { right: var(--space-md); top: 50%; transform: translateY(-50%); }
+.lightbox__count {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-md);
+  margin: 0;
+  max-width: none;
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: color-mix(in oklch, var(--color-paper) 85%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 30rem) {
+  .lightbox__stage { padding: 4rem 0.75rem 3.5rem; }
+  .lightbox__btn--prev { left: var(--space-2xs); }
+  .lightbox__btn--next { right: var(--space-2xs); }
+}
