@@ -1,0 +1,193 @@
+{
+  "images": [
+    {
+      "name": "galeria-01.jpg",
+      "src": "carrusel_imagenes/galeria-01.jpg",
+      "href": "carrusel_imagenes/galeria-01.jpg",
+      "class": "gallery__item gallery__item--tall",
+      "width": 1500,
+      "height": 2000,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-02.jpg",
+      "src": "carrusel_imagenes/galeria-02.jpg",
+      "href": "carrusel_imagenes/galeria-02.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-03.jpg",
+      "src": "carrusel_imagenes/galeria-03.jpg",
+      "href": "carrusel_imagenes/galeria-03.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-04.jpg",
+      "src": "carrusel_imagenes/galeria-04.jpg",
+      "href": "carrusel_imagenes/galeria-04.jpg",
+      "class": "gallery__item gallery__item--wide",
+      "width": 2000,
+      "height": 1125,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-05.jpg",
+      "src": "carrusel_imagenes/galeria-05.jpg",
+      "href": "carrusel_imagenes/galeria-05.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-06.jpg",
+      "src": "carrusel_imagenes/galeria-06.jpg",
+      "href": "carrusel_imagenes/galeria-06.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-07.jpg",
+      "src": "carrusel_imagenes/galeria-07.jpg",
+      "href": "carrusel_imagenes/galeria-07.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-08.jpg",
+      "src": "carrusel_imagenes/galeria-08.jpg",
+      "href": "carrusel_imagenes/galeria-08.jpg",
+      "class": "gallery__item gallery__item--wide",
+      "width": 2000,
+      "height": 1125,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-09.jpg",
+      "src": "carrusel_imagenes/galeria-09.jpg",
+      "href": "carrusel_imagenes/galeria-09.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-10.jpg",
+      "src": "carrusel_imagenes/galeria-10.jpg",
+      "href": "carrusel_imagenes/galeria-10.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-11.jpg",
+      "src": "carrusel_imagenes/galeria-11.jpg",
+      "href": "carrusel_imagenes/galeria-11.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-12.jpg",
+      "src": "carrusel_imagenes/galeria-12.jpg",
+      "href": "carrusel_imagenes/galeria-12.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-13.jpg",
+      "src": "carrusel_imagenes/galeria-13.jpg",
+      "href": "carrusel_imagenes/galeria-13.jpg",
+      "class": "gallery__item gallery__item--wide",
+      "width": 2000,
+      "height": 1125,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-14.jpg",
+      "src": "carrusel_imagenes/galeria-14.jpg",
+      "href": "carrusel_imagenes/galeria-14.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-15.jpg",
+      "src": "carrusel_imagenes/galeria-15.jpg",
+      "href": "carrusel_imagenes/galeria-15.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-16.jpg",
+      "src": "carrusel_imagenes/galeria-16.jpg",
+      "href": "carrusel_imagenes/galeria-16.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-17.jpg",
+      "src": "carrusel_imagenes/galeria-17.jpg",
+      "href": "carrusel_imagenes/galeria-17.jpg",
+      "class": "gallery__item gallery__item--wide",
+      "width": 2000,
+      "height": 1125,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-18.jpg",
+      "src": "carrusel_imagenes/galeria-18.jpg",
+      "href": "carrusel_imagenes/galeria-18.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-19.jpg",
+      "src": "carrusel_imagenes/galeria-19.jpg",
+      "href": "carrusel_imagenes/galeria-19.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-20.jpg",
+      "src": "carrusel_imagenes/galeria-20.jpg",
+      "href": "carrusel_imagenes/galeria-20.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    },
+    {
+      "name": "galeria-21.jpg",
+      "src": "carrusel_imagenes/galeria-21.jpg",
+      "href": "carrusel_imagenes/galeria-21.jpg",
+      "class": "gallery__item",
+      "width": 2000,
+      "height": 1500,
+      "alt": "Momento del trabajo de campo de Adonai."
+    }
+  ]
+}

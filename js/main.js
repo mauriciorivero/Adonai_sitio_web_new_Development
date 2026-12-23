@@ -391,7 +391,7 @@
   const gallery = document.querySelector(".gallery");
   const lightbox = document.querySelector("[data-lightbox]");
   if (gallery && lightbox) {
-    const items = Array.from(gallery.querySelectorAll(".gallery__item"));
+    const manifestSrc = gallery.dataset.galleryManifest;
     const stage = lightbox.querySelector("[data-lb-stage]");
     const lbImg = lightbox.querySelector("[data-lb-img]");
     const lbCount = lightbox.querySelector("[data-lb-count]");
@@ -405,14 +405,15 @@
 
     let current = 0;
     let lastTrigger = null;
+    let items = [];
 
-    const thumbOf = (i) => items[i].querySelector("img");
+    const thumbOf = (i) => items[i] && items[i].querySelector("img");
 
     const setPhoto = (i) => {
       current = (i + items.length) % items.length;
       const thumb = thumbOf(current);
       lbImg.src = items[current].getAttribute("href");
-      lbImg.alt = thumb.alt;
+      lbImg.alt = thumb ? thumb.alt : "";
       lbCount.textContent = `${current + 1} / ${items.length}`;
     };
 
@@ -474,34 +475,61 @@
       wait.then(() => lbImg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: easeIn }));
     };
 
-    gallery.addEventListener("click", (e) => {
-      const item = e.target.closest(".gallery__item");
-      if (!item || !gallery.contains(item)) return;
-      e.preventDefault();
-      open(items.indexOf(item), item);
-    });
-
-    btnClose.addEventListener("click", () => close());
-    btnPrev.addEventListener("click", () => step(-1));
-    btnNext.addEventListener("click", () => step(1));
-    // Click on the dark backdrop (not the photo or controls) closes.
-    stage.addEventListener("click", (e) => { if (e.target === stage) close(); });
-
-    document.addEventListener("keydown", (e) => {
-      if (lightbox.hidden) return;
-      if (e.key === "Escape") close();
-      else if (e.key === "ArrowLeft") step(-1);
-      else if (e.key === "ArrowRight") step(1);
-      else if (e.key === "Tab") {
-        // Keep focus inside the dialog.
-        const idx = controls.indexOf(document.activeElement);
+    const installListeners = () => {
+      gallery.addEventListener("click", (e) => {
+        const item = e.target.closest(".gallery__item");
+        if (!item || !gallery.contains(item)) return;
         e.preventDefault();
-        const next = e.shiftKey
-          ? controls[(idx - 1 + controls.length) % controls.length]
-          : controls[(idx + 1) % controls.length];
-        next.focus();
+        open(items.indexOf(item), item);
+      });
+
+      btnClose.addEventListener("click", () => close());
+      btnPrev.addEventListener("click", () => step(-1));
+      btnNext.addEventListener("click", () => step(1));
+      // Click on the dark backdrop (not the photo or controls) closes.
+      stage.addEventListener("click", (e) => { if (e.target === stage) close(); });
+
+      document.addEventListener("keydown", (e) => {
+        if (lightbox.hidden) return;
+        if (e.key === "Escape") close();
+        else if (e.key === "ArrowLeft") step(-1);
+        else if (e.key === "ArrowRight") step(1);
+        else if (e.key === "Tab") {
+          // Keep focus inside the dialog.
+          const idx = controls.indexOf(document.activeElement);
+          e.preventDefault();
+          const next = e.shiftKey
+            ? controls[(idx - 1 + controls.length) % controls.length]
+            : controls[(idx + 1) % controls.length];
+          next.focus();
+        }
+      });
+    };
+
+    const loadItems = () => {
+      if (!manifestSrc) {
+        items = Array.from(gallery.querySelectorAll(".gallery__item"));
+        installListeners();
+        return;
       }
-    });
+      fetch(manifestSrc)
+        .then((r) => r.json())
+        .then((manifest) => {
+          gallery.innerHTML = manifest.images.map((img) => {
+            const cls = img.class || "gallery__item";
+            return `<a class="${cls}" href="${img.href}"><img src="${img.src}" alt="${img.alt}" loading="lazy" width="${img.width}" height="${img.height}"></a>`;
+          }).join("");
+          items = Array.from(gallery.querySelectorAll(".gallery__item"));
+          installListeners();
+        })
+        .catch((e) => {
+          console.error("Gallery manifest load failed:", e);
+          items = Array.from(gallery.querySelectorAll(".gallery__item"));
+          installListeners();
+        });
+    };
+
+    loadItems();
   }
 
   /* ======================================================================
