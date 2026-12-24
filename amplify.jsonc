@@ -1,0 +1,7 @@
+{
+  "name": "adonai-sitio-web-new-development",
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
